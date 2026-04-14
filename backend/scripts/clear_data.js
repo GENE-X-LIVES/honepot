@@ -7,17 +7,17 @@ async function clearData() {
     // Disable foreign key checks to allow truncation
     await db.query("SET FOREIGN_KEY_CHECKS = 0");
 
-    const tables = ['bill', 'appointments', 'patients', 'doctors', 'receptionist'];
+    const tables = ['receipts', 'transactions', 'customers', 'officers', 'tellers'];
     
     for (const table of tables) {
       console.log(`Truncating table: ${table}...`);
       await db.query(`TRUNCATE TABLE ${table}`);
     }
 
-    // Re-insert default receptionist
-    console.log("Re-inserting default receptionist (101 / Admin)...");
+    // Re-insert default teller
+    console.log("Re-inserting default teller (101 / Admin)...");
     await db.query(
-      "INSERT INTO receptionist (r_id, r_name) VALUES (?, ?)",
+      "INSERT INTO tellers (t_id, t_name) VALUES (?, ?)",
       [101, 'Admin']
     );
 

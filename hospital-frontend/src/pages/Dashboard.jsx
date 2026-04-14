@@ -5,10 +5,10 @@ import Card from "../components/Card";
 
 export default function Dashboard() {
   const [stats, setStats] = useState({
-    patients: 0,
-    doctors: 0,
-    appointments: 0,
-    revenue: "₹0",
+    customers: 0,
+    officers: 0,
+    transactions: 0,
+    totalAmount: "₹0",
   });
 
   useEffect(() => {
@@ -23,11 +23,18 @@ export default function Dashboard() {
   }, []);
 
   return (
-    <div className="p-6 grid grid-cols-4 gap-6">
-      <Card title="Total Patients" value={stats.patients.toString()} />
-      <Card title="Total Doctors" value={stats.doctors.toString()} />
-      <Card title="Appointments" value={stats.appointments.toString()} />
-      <Card title="Revenue" value={stats.revenue} />
+    <div className="p-6">
+      <div className="mb-8">
+        <h1 className="text-2xl font-extrabold text-slate-800">Welcome back 👋</h1>
+        <p className="text-slate-400 text-sm mt-1">Here's your banking overview</p>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <Card title="Total Customers" value={stats.customers.toString()} icon="👥" />
+        <Card title="Bank Officers" value={stats.officers.toString()} icon="🏦" />
+        <Card title="Transactions" value={stats.transactions.toString()} icon="💸" />
+        <Card title="Total Amount" value={stats.totalAmount} icon="📈" />
+      </div>
     </div>
   );
 }

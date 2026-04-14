@@ -5,13 +5,13 @@ import Sidebar from "./components/Sidebar";
 import Navbar from "./components/Navbar";
 
 import Dashboard from "./pages/Dashboard";
-import Patients from "./pages/Patients";
-import Doctors from "./pages/Doctors";
-import Appointments from "./pages/Appointments";
-import Billing from "./pages/Billing";
-import Departments from "./pages/Departments";
+import Customers from "./pages/Customers";
+import Officers from "./pages/Officers";
+import Transactions from "./pages/Transactions";
+import Receipts from "./pages/Receipts";
+import Branches from "./pages/Branches";
 import Login from "./pages/Login";
-import Receptionist from "./pages/Receptionist";
+import Tellers from "./pages/Tellers";
 
 // Defined outside App so React doesn't treat it as a new component on every render
 const Layout = ({ isLoggedIn, children }) => {
@@ -22,7 +22,7 @@ const Layout = ({ isLoggedIn, children }) => {
   return (
     <div className="flex">
       <Sidebar />
-      <div className="flex-1 bg-slate-100 min-h-screen">
+      <div className="flex-1 bg-slate-50 min-h-screen">
         <Navbar />
         {children}
       </div>
@@ -53,55 +53,55 @@ function App() {
         />
 
         <Route
-          path="/patients"
+          path="/customers"
           element={
             <Layout isLoggedIn={isLoggedIn}>
-              <Patients />
+              <Customers />
             </Layout>
           }
         />
 
         <Route
-          path="/doctors"
+          path="/officers"
           element={
             <Layout isLoggedIn={isLoggedIn}>
-              <Doctors />
+              <Officers />
             </Layout>
           }
         />
 
         <Route
-          path="/appointments"
+          path="/transactions"
           element={
             <Layout isLoggedIn={isLoggedIn}>
-              <Appointments />
+              <Transactions />
             </Layout>
           }
         />
 
         <Route
-          path="/billing"
+          path="/receipts"
           element={
             <Layout isLoggedIn={isLoggedIn}>
-              <Billing />
+              <Receipts />
             </Layout>
           }
         />
 
         <Route
-          path="/departments"
+          path="/branches"
           element={
             <Layout isLoggedIn={isLoggedIn}>
-              <Departments />
+              <Branches />
             </Layout>
           }
         />
 
         <Route
-          path="/receptionist"
+          path="/tellers"
           element={
             <Layout isLoggedIn={isLoggedIn}>
-              <Receptionist />
+              <Tellers />
             </Layout>
           }
         />

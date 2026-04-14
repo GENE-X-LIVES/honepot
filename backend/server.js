@@ -8,13 +8,13 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-app.use("/patients", require("./routes/patientRoutes"));
-app.use("/doctors", require("./routes/doctorRoutes"));
-app.use("/departments", require("./routes/departmentRoutes"));
-app.use("/appointments", require("./routes/appointmentRoutes"));
-app.use("/billing", require("./routes/billingRoutes"));
+app.use("/customers", require("./routes/customerRoutes"));
+app.use("/officers", require("./routes/officerRoutes"));
+app.use("/branches", require("./routes/branchRoutes"));
+app.use("/transactions", require("./routes/transactionRoutes"));
+app.use("/receipts", require("./routes/receiptRoutes"));
 app.use("/auth", require("./routes/authRoutes"));
-app.use("/receptionists", require("./routes/receptionistRoutes"));
+app.use("/tellers", require("./routes/tellerRoutes"));
 app.use("/stats", require("./routes/statsRoutes"));
 
 app.get("/test", async (req, res) => {

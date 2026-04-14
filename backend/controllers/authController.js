@@ -1,13 +1,13 @@
 const db = require("../db");
 
 exports.login = async (req, res) => {
-  const { r_id, r_name } = req.body;
-  console.log("Login attempt:", { r_id, r_name });
+  const { t_id, t_name } = req.body;
+  console.log("Login attempt:", { t_id, t_name });
 
   try {
     const [rows] = await db.query(
-      "SELECT * FROM receptionist WHERE r_id = ? AND r_name = ?",
-      [r_id, r_name],
+      "SELECT * FROM tellers WHERE t_id = ? AND t_name = ?",
+      [t_id, t_name],
     );
     console.log("Found rows:", rows.length);
 
