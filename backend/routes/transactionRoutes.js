@@ -1,9 +1,9 @@
 const express = require("express");
 const router = express.Router();
 const controller = require("../controllers/transactionController");
+const auth = require("../middleware/authMiddleware");
 
-router.get("/", controller.getTransactions);
-router.post("/", controller.addTransaction);
-router.delete("/:id", controller.deleteTransaction);
+router.get("/", auth, controller.getTransactions);
+router.post("/", auth, controller.addTransaction);
 
 module.exports = router;

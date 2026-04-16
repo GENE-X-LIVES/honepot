@@ -1,114 +1,67 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { useState } from "react";
+import { AuthProvider, useAuth } from "./context/AuthContext";
 
 import Sidebar from "./components/Sidebar";
 import Navbar from "./components/Navbar";
 
 import Dashboard from "./pages/Dashboard";
 import Customers from "./pages/Customers";
-import Officers from "./pages/Officers";
+import Accounts from "./pages/Accounts";
 import Transactions from "./pages/Transactions";
-import Receipts from "./pages/Receipts";
-import Branches from "./pages/Branches";
 import Login from "./pages/Login";
 import Tellers from "./pages/Tellers";
 
-// Defined outside App so React doesn't treat it as a new component on every render
-const Layout = ({ isLoggedIn, children }) => {
-  if (!isLoggedIn) {
-    return <Navigate to="/login" replace />;
-  }
+const Layout = ({ children }) => {
+  const { teller, loading } = useAuth();
+
+  if (loading) return null;
+  if (!teller) return <Navigate to="/login" replace />;
 
   return (
-    <div className="flex">
+    <div className="flex bg-slate-100 min-h-screen">
       <Sidebar />
-      <div className="flex-1 bg-slate-50 min-h-screen">
+      <div className="flex-1 flex flex-col min-h-screen">
         <Navbar />
-        {children}
+        <main className="flex-1 overflow-y-auto">
+          {children}
+        </main>
       </div>
     </div>
   );
 };
 
 function App() {
-  const [isLoggedIn, setIsLoggedIn] = useState(
-    localStorage.getItem("isLoggedIn") === "true",
-  );
-
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route
-          path="/login"
-          element={<Login setIsLoggedIn={setIsLoggedIn} />}
-        />
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<Login />} />
 
-        <Route
-          path="/"
-          element={
-            <Layout isLoggedIn={isLoggedIn}>
-              <Dashboard />
-            </Layout>
-          }
-        />
+          <Route
+            path="/"
+            element={<Layout><Dashboard /></Layout>}
+          />
+          <Route
+            path="/customers"
+            element={<Layout><Customers /></Layout>}
+          />
+          <Route
+            path="/accounts"
+            element={<Layout><Accounts /></Layout>}
+          />
+          <Route
+            path="/transactions"
+            element={<Layout><Transactions /></Layout>}
+          />
+          <Route
+            path="/tellers"
+            element={<Layout><Tellers /></Layout>}
+          />
 
-        <Route
-          path="/customers"
-          element={
-            <Layout isLoggedIn={isLoggedIn}>
-              <Customers />
-            </Layout>
-          }
-        />
-
-        <Route
-          path="/officers"
-          element={
-            <Layout isLoggedIn={isLoggedIn}>
-              <Officers />
-            </Layout>
-          }
-        />
-
-        <Route
-          path="/transactions"
-          element={
-            <Layout isLoggedIn={isLoggedIn}>
-              <Transactions />
-            </Layout>
-          }
-        />
-
-        <Route
-          path="/receipts"
-          element={
-            <Layout isLoggedIn={isLoggedIn}>
-              <Receipts />
-            </Layout>
-          }
-        />
-
-        <Route
-          path="/branches"
-          element={
-            <Layout isLoggedIn={isLoggedIn}>
-              <Branches />
-            </Layout>
-          }
-        />
-
-        <Route
-          path="/tellers"
-          element={
-            <Layout isLoggedIn={isLoggedIn}>
-              <Tellers />
-            </Layout>
-          }
-        />
-
-        <Route path="*" element={<Navigate to="/login" />} />
-      </Routes>
-    </BrowserRouter>
+          <Route path="*" element={<Navigate to="/login" />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
 

@@ -58,38 +58,54 @@ async function initDatabase() {
     )
   `);
 
-  // Transactions table
+  // DROP old tables if migrating
+  await connection.query("SET FOREIGN_KEY_CHECKS = 0");
+  await connection.query("DROP TABLE IF EXISTS receipts");
+  await connection.query("DROP TABLE IF EXISTS transactions");
+  await connection.query("SET FOREIGN_KEY_CHECKS = 1");
+
+  // Accounts table
+  await connection.query(`
+    CREATE TABLE IF NOT EXISTS accounts (
+      account_id INT PRIMARY KEY AUTO_INCREMENT,
+      customer_id INT NOT NULL,
+      account_type VARCHAR(50) NOT NULL,
+      balance DECIMAL(15,2) DEFAULT 0.00,
+      status VARCHAR(20) DEFAULT 'Active',
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (customer_id) REFERENCES customers(customer_id)
+    )
+  `);
+
+  // Transactions table (updated for banking)
   await connection.query(`
     CREATE TABLE IF NOT EXISTS transactions (
       transaction_id INT PRIMARY KEY AUTO_INCREMENT,
-      customer_id INT NOT NULL,
-      officer_id INT NOT NULL,
-      transaction_date DATE NOT NULL,
-      transaction_time TIME NOT NULL,
-      is_completed BOOLEAN DEFAULT FALSE,
-      FOREIGN KEY (customer_id) REFERENCES customers(customer_id),
-      FOREIGN KEY (officer_id) REFERENCES officers(officer_id)
+      account_id INT NOT NULL,
+      teller_id INT NOT NULL,
+      type ENUM('Deposit', 'Withdrawal', 'Transfer') NOT NULL,
+      amount DECIMAL(15,2) NOT NULL,
+      transaction_date DATETIME DEFAULT CURRENT_TIMESTAMP,
+      description VARCHAR(255),
+      FOREIGN KEY (account_id) REFERENCES accounts(account_id),
+      FOREIGN KEY (teller_id) REFERENCES tellers(t_id)
     )
   `);
 
-  // Receipts table
-  await connection.query(`
-    CREATE TABLE IF NOT EXISTS receipts (
-      receipt_id INT PRIMARY KEY AUTO_INCREMENT,
-      transaction_id INT NOT NULL,
-      receipt_number INT NOT NULL,
-      amount DECIMAL(10,2) NOT NULL,
-      FOREIGN KEY (transaction_id) REFERENCES transactions(transaction_id)
-    )
-  `);
+  // Seed tellers
+  const tellersToSeed = [
+    [101, "Admin"],
+    [102, "Priya Sharma"],
+    [103, "Rahul Verma"],
+    [104, "Suman Singh"],
+  ];
 
-  // Seed default teller
-  const [existing] = await connection.query("SELECT * FROM tellers WHERE t_id = 101");
-  if (existing.length === 0) {
-    console.log("Inserting default teller (101 / Admin)...");
-    await connection.query("INSERT INTO tellers (t_id, t_name) VALUES (?, ?)", [101, "Admin"]);
-  } else {
-    console.log("Default teller already exists.");
+  for (const [id, name] of tellersToSeed) {
+    const [existing] = await connection.query("SELECT * FROM tellers WHERE t_id = ?", [id]);
+    if (existing.length === 0) {
+      console.log(`Inserting teller (${id} / ${name})...`);
+      await connection.query("INSERT INTO tellers (t_id, t_name) VALUES (?, ?)", [id, name]);
+    }
   }
 
   // Seed some branches
@@ -128,6 +144,26 @@ async function initDatabase() {
         "Vikram Singh", "Male", 45, "9988776656", "45 Park Street, Delhi",
         "Neha Patel", "Female", 28, "9988776657", "78 Lake View, Bangalore",
       ]
+    );
+  }
+
+  // Seed some accounts
+  const [acCheck] = await connection.query("SELECT COUNT(*) as count FROM accounts");
+  if (acCheck[0].count === 0) {
+    console.log("Seeding sample accounts...");
+    await connection.query(
+      "INSERT INTO accounts (customer_id, account_type, balance) VALUES (?, ?, ?), (?, ?, ?), (?, ?, ?)",
+      [1, "Savings", 25000.5, 2, "Current", 150000.0, 3, "Savings", 500.0]
+    );
+  }
+
+  // Seed some transactions
+  const [trCheck] = await connection.query("SELECT COUNT(*) as count FROM transactions");
+  if (trCheck[0].count === 0) {
+    console.log("Seeding sample transactions...");
+    await connection.query(
+      "INSERT INTO transactions (account_id, teller_id, type, amount, description) VALUES (?, ?, ?, ?, ?), (?, ?, ?, ?, ?)",
+      [1, 101, "Deposit", 5000, "Initial salary deposit", 2, 102, "Withdrawal", 2000, "ATM Withdrawal"]
     );
   }
 

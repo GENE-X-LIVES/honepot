@@ -12,6 +12,7 @@ app.use("/customers", require("./routes/customerRoutes"));
 app.use("/officers", require("./routes/officerRoutes"));
 app.use("/branches", require("./routes/branchRoutes"));
 app.use("/transactions", require("./routes/transactionRoutes"));
+app.use("/accounts", require("./routes/accountRoutes"));
 app.use("/receipts", require("./routes/receiptRoutes"));
 app.use("/auth", require("./routes/authRoutes"));
 app.use("/tellers", require("./routes/tellerRoutes"));

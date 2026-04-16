@@ -11,6 +11,9 @@ exports.getStats = async (req, res) => {
     const [[{ "COUNT(*)": transactions }]] = await db.query(
       "SELECT COUNT(*) FROM transactions",
     );
+    const [[{ "COUNT(*)": tellersCount }]] = await db.query(
+      "SELECT COUNT(*) FROM tellers",
+    );
 
     // Real total from receipts
     const [[{ total }]] = await db.query(
@@ -21,6 +24,7 @@ exports.getStats = async (req, res) => {
       customers,
       officers,
       transactions,
+      tellers: tellersCount,
       totalAmount: `₹${Number(total).toLocaleString("en-IN")}`,
     });
   } catch (err) {
